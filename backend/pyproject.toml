@@ -1,0 +1,95 @@
+# =============================================================================
+# Python Tooling Configuration - Store Orchestrator Backend
+# =============================================================================
+
+[project]
+name = "store-orchestrator-backend"
+version = "2.1.0"
+description = "Store Orchestrator API - provisions MedusaJS stores on Kubernetes"
+requires-python = ">=3.9"
+
+# =============================================================================
+# Ruff - Linter & Formatter
+# =============================================================================
+[tool.ruff]
+target-version = "py39"
+line-length = 88
+src = ["."]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort (import ordering)
+    "N",    # pep8-naming
+    "B",    # flake8-bugbear
+    "UP",   # pyupgrade
+    "S",    # flake8-bandit (security)
+    "C4",   # flake8-comprehensions
+    "SIM",  # flake8-simplify
+    "T20",  # flake8-print
+    "RUF",  # ruff-specific rules
+]
+ignore = [
+    "S101",   # assert used (ok in tests)
+    "S104",   # binding to all interfaces (intentional in container)
+    "S603",   # subprocess call - check for untrusted input (we control inputs)
+    "S607",   # starting a process with a partial path (helm/kubectl are in PATH)
+    "T201",   # print found (we use logger, but some scripts use print)
+    "B008",   # function call in default arg (FastAPI Depends pattern)
+    "E501",   # line too long (handled by formatter)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S106"]  # Allow assert and hardcoded passwords in tests
+
+[tool.ruff.lint.isort]
+known-first-party = ["main"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+
+# =============================================================================
+# MyPy - Type Checking
+# =============================================================================
+[tool.mypy]
+python_version = "3.9"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+no_strict_optional = true
+check_untyped_defs = true
+disallow_untyped_defs = false          # Aspirational, not enforced yet
+disallow_incomplete_defs = false
+
+[[tool.mypy.overrides]]
+module = "kubernetes.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "prometheus_client.*"
+ignore_missing_imports = true
+
+# =============================================================================
+# Pytest
+# =============================================================================
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+python_functions = ["test_*"]
+asyncio_mode = "auto"
+addopts = [
+    "-v",
+    "--tb=short",
+    "--strict-markers",
+    "-ra",  # Show summary of all non-passed tests
+]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests requiring a running cluster",
+    "unit: marks pure unit tests",
+]

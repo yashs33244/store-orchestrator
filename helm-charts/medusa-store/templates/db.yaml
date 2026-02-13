@@ -1,0 +1,121 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: s-{{ .Values.store.id }}-db-secret
+  labels:
+    app: s-{{ .Values.store.id }}-postgres
+type: Opaque
+stringData:
+  POSTGRES_USER: {{ .Values.postgres.username | quote }}
+  POSTGRES_PASSWORD: {{ .Values.postgres.password | quote }}
+  POSTGRES_DB: {{ .Values.postgres.database | quote }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: s-{{ .Values.store.id }}-postgres
+  labels:
+    app: s-{{ .Values.store.id }}-postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: s-{{ .Values.store.id }}-postgres
+  template:
+    metadata:
+      labels:
+        app: s-{{ .Values.store.id }}-postgres
+    spec:
+      containers:
+        - name: postgres
+          image: "{{ .Values.postgres.image.repository }}:{{ .Values.postgres.image.tag }}"
+          envFrom:
+            - secretRef:
+                name: s-{{ .Values.store.id }}-db-secret
+          ports:
+            - containerPort: 5432
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", {{ .Values.postgres.username | quote }}]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", {{ .Values.postgres.username | quote }}]
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            {{- toYaml .Values.postgres.resources | nindent 12 }}
+          volumeMounts:
+            - name: pg-data
+              mountPath: /var/lib/postgresql/data
+              subPath: pgdata
+      volumes:
+        - name: pg-data
+          persistentVolumeClaim:
+            claimName: s-{{ .Values.store.id }}-pg-pvc
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: s-{{ .Values.store.id }}-pg-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  {{- if .Values.postgres.storage.class }}
+  storageClassName: {{ .Values.postgres.storage.class }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.postgres.storage.size }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: s-{{ .Values.store.id }}-postgres
+spec:
+  ports:
+    - port: 5432
+  selector:
+    app: s-{{ .Values.store.id }}-postgres
+---
+{{- if .Values.redis.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: s-{{ .Values.store.id }}-redis
+  labels:
+    app: s-{{ .Values.store.id }}-redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: s-{{ .Values.store.id }}-redis
+  template:
+    metadata:
+      labels:
+        app: s-{{ .Values.store.id }}-redis
+    spec:
+      containers:
+        - name: redis
+          image: "{{ .Values.redis.image.repository }}:{{ .Values.redis.image.tag }}"
+          ports:
+            - containerPort: 6379
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.redis.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: s-{{ .Values.store.id }}-redis
+spec:
+  ports:
+    - port: 6379
+  selector:
+    app: s-{{ .Values.store.id }}-redis
+{{- end }}

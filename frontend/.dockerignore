@@ -1,0 +1,41 @@
+# =============================================================================
+# Frontend .dockerignore
+# Used when building frontend image (context = frontend/)
+# =============================================================================
+
+# Dependencies (npm install runs inside Docker)
+node_modules/
+
+# Build output (vite build runs inside Docker)
+dist/
+
+# Version control
+.git
+.gitignore
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Documentation
+README.md
+*.md
+
+# Cache
+.cache/
+.vite/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment files
+.env
+.env.*

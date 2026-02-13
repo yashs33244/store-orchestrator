@@ -1,0 +1,59 @@
+# =============================================================================
+# Root .dockerignore - Store Orchestrator
+# Used when building backend image (context = project root)
+# =============================================================================
+
+# Version control
+.git
+.gitignore
+
+# Documentation (not needed in container)
+docs/
+*.md
+!backend/README.md
+LICENSE
+
+# Frontend (backend doesn't need frontend source)
+frontend/node_modules/
+frontend/dist/
+frontend/.cache/
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# CI/CD config
+.github/
+.pre-commit-config.yaml
+.editorconfig
+
+# Helm secrets (never include real secrets in images)
+helm-charts/orchestrator/secrets.production*.yaml
+helm-charts/orchestrator/secrets.staging*.yaml
+
+# Grafana / monitoring config (not needed in backend)
+grafana-values.yaml
+dashboards/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Shell scripts (dev convenience, not needed in container)
+*.sh

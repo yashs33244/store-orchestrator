@@ -1,0 +1,59 @@
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  name: ""
+
+rbac:
+  create: true
+
+backend:
+  replicaCount: 1
+  image:
+    repository: orchestrator-backend
+    tag: latest
+    pullPolicy: Never
+  service:
+    type: ClusterIP
+    port: 8000
+  env:
+    helmChartPath: /app/helm-charts/medusa-store
+  secrets: {}
+  resources: {}
+
+frontend:
+  replicaCount: 1
+  image:
+    repository: orchestrator-frontend
+    tag: latest
+    pullPolicy: Never
+  service:
+    type: ClusterIP
+    port: 80
+  resources: {}
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations: {}
+  frontend:
+    host: orchestrator.local
+    path: /
+    tls: []
+    annotations: {}
+  api:
+    host: orchestrator.local
+    path: /api(/|$)(.*)
+    tls: []
+    annotations:
+      nginx.ingress.kubernetes.io/use-regex: "true"
+      nginx.ingress.kubernetes.io/rewrite-target: "/$2"
+
+monitoring:
+  serviceMonitor:
+    enabled: false
+    interval: 30s
+    labels: {}
+  prometheusRule:
+    enabled: false

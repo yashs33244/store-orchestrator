@@ -1,0 +1,158 @@
+# Default values for medusa-store
+# Production-ready configuration with security and quotas
+
+nameOverride: ""
+fullnameOverride: ""
+
+store:
+  name: "my-medusa-store"
+  id: "default-id"
+
+# Service Account
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+# Security Context
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+
+# Resource Quotas per store (multi-tenant isolation)
+resourceQuota:
+  enabled: true
+  requests:
+    cpu: "2"
+    memory: "4Gi"
+  limits:
+    cpu: "4"
+    memory: "8Gi"
+  pvc:
+    count: 5
+  services:
+    count: 10
+
+# Limit Range for default resource constraints
+limitRange:
+  enabled: true
+  default:
+    cpu: "500m"
+    memory: "512Mi"
+  defaultRequest:
+    cpu: "100m"
+    memory: "128Mi"
+  max:
+    cpu: "2"
+    memory: "2Gi"
+  min:
+    cpu: "50m"
+    memory: "64Mi"
+
+# Network Policy (deny-by-default)
+networkPolicy:
+  enabled: true
+
+# Backend Configuration
+backend:
+  image:
+    repository: nginx
+    pullPolicy: IfNotPresent
+    tag: "alpine"
+  replicaCount: 1
+  service:
+    type: ClusterIP
+    port: 9000
+  ingress:
+    enabled: true
+    className: "nginx"
+    host: "api.medusa.local"
+  resources:
+    limits:
+      cpu: "1"
+      memory: "1Gi"
+    requests:
+      cpu: "200m"
+      memory: "256Mi"
+  securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop:
+        - ALL
+
+# Storefront Configuration
+storefront:
+  image:
+    repository: nginx
+    pullPolicy: IfNotPresent
+    tag: "alpine"
+  replicaCount: 1
+  service:
+    type: ClusterIP
+    port: 8000
+  ingress:
+    enabled: true
+    className: "nginx"
+    host: "store.medusa.local"
+  resources:
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+  securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop:
+        - ALL
+
+# PostgreSQL Configuration
+postgres:
+  image:
+    repository: postgres
+    tag: "13"
+  storage:
+    size: 1Gi
+    class: ""
+  username: "postgres"
+  password: "password"
+  database: "medusa-db"
+  resources:
+    limits:
+      cpu: "1"
+      memory: "1Gi"
+    requests:
+      cpu: "100m"
+      memory: "256Mi"
+
+# Redis Configuration
+redis:
+  enabled: true
+  image:
+    repository: redis
+    tag: "6-alpine"
+  resources:
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+    requests:
+      cpu: "50m"
+      memory: "64Mi"
+
+# TLS Configuration
+tls:
+  enabled: false
+  certManager:
+    enabled: false
+    issuerName: ""
+
+# Monitoring
+monitoring:
+  enabled: false
+  serviceMonitor:
+    enabled: false

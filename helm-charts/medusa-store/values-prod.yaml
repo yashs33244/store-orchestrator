@@ -1,0 +1,33 @@
+# Production values for medusa-store.
+# Use this file with -f values-prod.yaml to override default local values.
+
+backend:
+  ingress:
+    enabled: true
+    className: "nginx" # or alb if on AWS
+    host: "api.my-production-store.com"
+    tls:
+      - hosts:
+          - api.my-production-store.com
+        secretName: api-tls-secret
+
+storefront:
+  ingress:
+    enabled: true
+    className: "nginx"
+    host: "shop.my-production-store.com"
+    tls:
+      - hosts:
+          - shop.my-production-store.com
+        secretName: shop-tls-secret
+
+postgres:
+  storage:
+    class: "gp2" # Example for AWS EBS
+    size: 10Gi
+  # In production, use external secrets or a managed DB (RDS) instead of in-cluster Postgres
+  # If using managed DB, disable the postgres deployment in templates and just set DATABASE_URL
+  
+redis:
+  # In production, use managed Redis (ElastiCache)
+  enabled: true

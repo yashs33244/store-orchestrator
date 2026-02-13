@@ -1,0 +1,78 @@
+# Production values for medusa-store
+# Deploy on VPS (k3s) or cloud Kubernetes
+
+# Domain configuration
+ingress:
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+
+backend:
+  ingress:
+    host: "api.YOUR_DOMAIN.com"
+    tls:
+      - hosts:
+          - api.YOUR_DOMAIN.com
+        secretName: api-tls
+  resources:
+    limits:
+      cpu: "2"
+      memory: "4Gi"
+    requests:
+      cpu: "500m"
+      memory: "1Gi"
+  replicaCount: 2
+
+storefront:
+  ingress:
+    host: "shop.YOUR_DOMAIN.com"
+    tls:
+      - hosts:
+          - shop.YOUR_DOMAIN.com
+        secretName: shop-tls
+  resources:
+    limits:
+      cpu: "1"
+      memory: "2Gi"
+    requests:
+      cpu: "200m"
+      memory: "512Mi"
+  replicaCount: 2
+
+# Production storage
+postgres:
+  storage:
+    size: 20Gi
+    class: "standard"
+  resources:
+    limits:
+      cpu: "2"
+      memory: "4Gi"
+    requests:
+      cpu: "500m"
+      memory: "1Gi"
+
+# Tighter resource quotas
+resourceQuota:
+  enabled: true
+  requests:
+    cpu: "8"
+    memory: "16Gi"
+  limits:
+    cpu: "12"
+    memory: "24Gi"
+
+# TLS enabled
+tls:
+  enabled: true
+  certManager:
+    enabled: true
+    issuerName: "letsencrypt-prod"
+
+# Monitoring enabled
+monitoring:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    interval: 30s

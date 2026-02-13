@@ -1,0 +1,16 @@
+{{- if .Values.resourceQuota.enabled }}
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: {{ include "medusa-store.fullname" . }}-quota
+  labels:
+    {{- include "medusa-store.labels" . | nindent 4 }}
+spec:
+  hard:
+    requests.cpu: {{ .Values.resourceQuota.requests.cpu }}
+    requests.memory: {{ .Values.resourceQuota.requests.memory }}
+    limits.cpu: {{ .Values.resourceQuota.limits.cpu }}
+    limits.memory: {{ .Values.resourceQuota.limits.memory }}
+    persistentvolumeclaims: "{{ .Values.resourceQuota.pvc.count }}"
+    services: "{{ .Values.resourceQuota.services.count }}"
+{{- end }}

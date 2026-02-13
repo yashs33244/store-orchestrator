@@ -1,0 +1,29 @@
+Orchestrator deployed.
+
+Ingress hosts:
+  Frontend: http://{{ .Values.ingress.frontend.host }}
+  API:      http://{{ .Values.ingress.api.host }}/api/health
+
+Minikube (macOS + docker driver) access options:
+
+1) No sudo (recommended):
+   kubectl -n ingress-nginx port-forward svc/ingress-nginx-controller 18080:80
+   Add to /etc/hosts:
+{{- if eq .Values.ingress.frontend.host .Values.ingress.api.host }}
+     127.0.0.1 {{ .Values.ingress.frontend.host }}
+{{- else }}
+     127.0.0.1 {{ .Values.ingress.frontend.host }} {{ .Values.ingress.api.host }}
+{{- end }}
+   Open:
+     http://{{ .Values.ingress.frontend.host }}:18080
+
+2) Production-like ports (requires sudo):
+   minikube tunnel   (keep running)
+   Add to /etc/hosts:
+{{- if eq .Values.ingress.frontend.host .Values.ingress.api.host }}
+     127.0.0.1 {{ .Values.ingress.frontend.host }}
+{{- else }}
+     127.0.0.1 {{ .Values.ingress.frontend.host }} {{ .Values.ingress.api.host }}
+{{- end }}
+   Open:
+     http://{{ .Values.ingress.frontend.host }}
